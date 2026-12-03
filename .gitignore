@@ -1,0 +1,5 @@
+*.rar
+*/bin
+*/obj
+.vscode
+*/.env
