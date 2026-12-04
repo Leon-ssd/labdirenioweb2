@@ -53,6 +53,11 @@ public class AppDbContext: DbContext
 
         modelBuilder.Entity<Article>(entity =>
         {
+            entity.Property(e=> e.BudgetLineId).HasColumnName("budget_line_id");
+            entity.HasOne(e => e.BudgetLine)
+            .WithMany(e => e.Articles)
+            .HasForeignKey(e => e.BudgetLineId)
+            .OnDelete(DeleteBehavior.Restrict);
            // entity.HasOne
         });
 
@@ -65,15 +70,30 @@ public class AppDbContext: DbContext
 
             entity.HasOne(e => e.Article)
             .WithMany(e => e.ArticleEntities)
+            .HasForeignKey(e =>e.ArticleId)
             .OnDelete(DeleteBehavior.Restrict);
 
 
             entity.HasOne(e=>e.Entity)
                 .WithMany(e=>e.ArticleEntities)
+                .HasForeignKey(e=> e.EntityId)
                 .OnDelete(DeleteBehavior.Restrict);
 
         });
+        modelBuilder.Entity<InputDetail>(entity =>
+        {
+            //entity.HasIndex(e => e.Id); estara bien ?
+            
+            entity.HasOne(e => e.ArticleEntity)
+                   .WithMany(e => e.InputDetails)
+                   .HasForeignKey(e=>e.ArticleEntityId)
+                   .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(e => e.Input)
+                  .WithMany(e=> e.InputDetails)
+                  .HasForeignKey(e=> e.InputId)
+                  .OnDelete(DeleteBehavior.Restrict);
 
+        });
         modelBuilder.Entity<User>(entity =>
         {
             entity.Property(e => e.EntityId).HasColumnName("entity_id");
